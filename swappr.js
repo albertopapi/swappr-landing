@@ -2,7 +2,7 @@
 // Seconda parte (in fondo): collegamento a Supabase (account, salvataggio online, scambi, messaggi, staff); si attiva solo se swappr-config.js è compilato.
 (function(){
 'use strict';
-var V='12'; /* versione dei file: deve essere uguale al numero dopo ?v= nelle pagine */
+var V='13'; /* versione dei file: deve essere uguale al numero dopo ?v= nelle pagine */
 var K={theme:'swappr-theme-v1',binders:'swappr2-binders',wish:'swappr2-wish',trades:'swappr2-trades',convs:'swappr2-convs',notifs:'swappr2-notifs',follows:'swappr2-follows',user:'swappr-user-v1',session:'swappr-session-v1',lang:'swappr-lang-v1',logodark:'swappr-logodark-v1',cloud:'swappr-cloud-v1'};
 var DATA=['binders','wish','trades','convs','notifs','follows'];
 var S={t:function(s){return s;}};

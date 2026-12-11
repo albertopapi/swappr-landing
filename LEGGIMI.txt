@@ -233,6 +233,7 @@ STRUTTURA
 - api/pokemon.js     Ponte facoltativo per la Pokemon TCG API (vedi sotto)
 - vercel.json        Regole di sicurezza e di cache
 - .vercelignore, robots.txt, sitemap.xml
+- og-image.png       Immagine 1200x630 delle anteprime dei link (WhatsApp, social)
 
 
 STILE E VELOCITA'
@@ -251,9 +252,9 @@ Il tema scuro si sceglie da Impostazioni.
 
 QUANDO MODIFICHI swappr.css, swappr.js, swappr-i18n.js, js/ O catalogo/
 I browser tengono questi file per un giorno. Per far scaricare subito la versione nuova cambia il
-numero di versione (ora 12, scrivi 13 poi 14...) in DUE posti, sempre uguale:
-  1. all'inizio di swappr.js, nella riga   var V='12';
-  2. in tutte le pagine .html, dove c'e'   ?v=12   (in VS Code: Ctrl+Maiusc+H, cerca ?v=12, sostituisci ?v=13)
+numero di versione (ora 13, scrivi 14 poi 15...) in DUE posti, sempre uguale:
+  1. all'inizio di swappr.js, nella riga   var V='13';
+  2. in tutte le pagine .html, dove c'e'   ?v=13   (in VS Code: Ctrl+Maiusc+H, cerca ?v=13, sostituisci ?v=14)
 I due numeri devono essere sempre uguali.
 
 

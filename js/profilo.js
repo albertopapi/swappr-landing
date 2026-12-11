@@ -20,8 +20,14 @@ function wishRail(title,cards,opt){
 function field(label,id,val,max,type,ac){
   const f=el('div','field'),l=el('label','',label);l.htmlFor=id;
   const i=document.createElement(type==='area'?'textarea':'input');i.id=id;if(type&&type!=='area')i.type=type;if(max)i.maxLength=max;i.value=val||'';if(ac)i.autocomplete=ac;
+  if(type==='password'){ /* pulsante per vedere la password mentre la scrivi */
+    const w=el('div','pw'),b=el('button','pwt','Mostra');b.type='button';b.setAttribute('aria-pressed','false');b.setAttribute('aria-controls',id);
+    b.onclick=()=>{const on=i.type==='password';i.type=on?'text':'password';b.textContent=on?'Nascondi':'Mostra';b.setAttribute('aria-pressed',String(on));i.focus();};
+    w.append(i,b);f.append(l,w);return[f,i];
+  }
   f.append(l,i);return[f,i];
 }
+function hint(f,t){const h=el('p','hint',t);f.appendChild(h);return h;}
 function swatches(cur,onPick){
   const sw=el('div','sws');
   S.AVC.forEach((c,k)=>{const b=el('button');b.type='button';b.style.background=c;b.setAttribute('aria-label',S.AVN[k]);b.setAttribute('aria-pressed',String(cur===c));b.onclick=()=>{onPick(c);sw.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));};sw.appendChild(b);});
@@ -161,14 +167,18 @@ function signupForm(){
     if(!/^[A-Za-z0-9_]{3,20}$/.test(v)){um.textContent='Nome utente non valido: da 3 a 20 caratteri tra lettere, numeri e _.';return;}
     try{um.textContent=(await CL.usernameFree(v))?'Nome disponibile.':'Questo nome utente è già in uso.';}catch(e){}
   };
-  fu.appendChild(um);const g1=el('div','form-grid');g1.append(fu,fe);const g2=el('div','form-grid');g2.style.marginTop='12px';g2.append(fp,fc);
-  f.append(g1,g2,el('p','sub','La password deve avere almeno 8 caratteri.'));
+  hint(fu,'Lo vedono gli altri collezionisti. Da 3 a 20 caratteri: lettere, numeri e _.');fu.appendChild(um);
+  hint(fe,'Ti mandiamo qui il link per attivare l’account. Non la mostriamo a nessuno.');
+  hint(fp,'Almeno 8 caratteri. Meglio una frase che ricordi facilmente.');
+  const g1=el('div','form-grid');g1.append(fu,fe);const g2=el('div','form-grid');g2.style.marginTop='12px';g2.append(fp,fc);
+  f.append(g1,g2);
   const cl=el('p','sub','Colore del tuo avatar');cl.style.marginTop='14px';f.append(cl,swatches(st.color,c=>{st.color=c;}));
   const cw=el('label','consent'),cb=document.createElement('input');cb.type='checkbox';cb.id='consent';
   const tx=el('span'),a1=el('a','','Termini e Condizioni'),a2=el('a','','Informativa privacy');
   a1.href='termini.html';a2.href='privacy.html';[a1,a2].forEach(a=>{a.target='_blank';a.rel='noopener';});
   tx.append('Ho almeno 18 anni e accetto i ',a1,' e l’',a2,'.');cw.append(cb,tx);f.appendChild(cw);
   const act=el('div','actions'),go=el('button','btn','Crea account'),m=msgEl();go.type='submit';act.append(go,m);f.appendChild(act);
+  f.appendChild(el('p','sub','Dopo ti mandiamo un’email di conferma: apri il link e l’account è attivo. È gratis.'));
   f.onsubmit=async e=>{
     e.preventDefault();m.textContent='';
     if(!cb.checked){m.textContent='Per creare l’account devi accettare i Termini e l’Informativa privacy.';cb.focus();return;}

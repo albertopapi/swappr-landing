@@ -12,7 +12,7 @@ const th=el('div','tabs');
 function drawTheme(){th.replaceChildren();[['light','Chiaro'],['dark','Scuro'],['auto','Automatico']].forEach(([v,n])=>{const b=el('button','tab',n);b.type='button';b.setAttribute('aria-selected',String(S.themePref()===v));b.onclick=()=>{S.setTheme(v);drawTheme();};th.appendChild(b);});}
 drawTheme();app.appendChild(th);
 app.appendChild(el('h2','sec','Informazioni'));
-[['Come funziona la verifica','verifica.html'],['Guida alle condizioni','guida.html'],['Termini e Condizioni','termini.html'],['Informativa privacy','privacy.html'],['Iscriviti alla Beta','beta.html'],['Cardmarket','https://www.cardmarket.com/'+S.lang+'/Pokemon']].forEach(([t,h])=>{
+[['Come funziona la verifica','verifica.html'],['Guida alle condizioni','guida.html'],['Termini e Condizioni','termini.html'],['Informativa privacy','privacy.html'],['Cardmarket','https://www.cardmarket.com/'+S.lang+'/Pokemon']].forEach(([t,h])=>{
   const ext=h.startsWith('https'),a=el('a','item'),tx=el('span','tx'),ic=el('span','ic');
   a.href=h;tx.appendChild(el('span','',t));ic.innerHTML=ext?S.IC.ext:S.IC.chevr;a.append(tx,ic);
   if(ext){a.target='_blank';a.rel='noopener noreferrer';}

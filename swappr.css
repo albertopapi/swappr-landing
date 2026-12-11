@@ -236,3 +236,9 @@ body.nfbody{padding-bottom:0}
 .hero .actions{margin-top:16px}.hero>.sub{margin-top:12px}
 @media(min-width:720px){.hero{padding:30px 28px 24px}.hero h1{font-size:2rem}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:719px){.hero{padding:16px 14px 14px}.hero h1{font-size:1.35rem}.hero .lead{font-size:.92rem;margin-bottom:12px}.steps{gap:6px}.steps li{padding:8px 10px;grid-template-columns:26px 1fr}.steps .n{width:26px;height:26px;font-size:.82rem}.steps li>span:last-child{font-size:.82rem}.hero .actions{margin-top:12px;gap:8px}.hero .actions .btn{flex:1 1 100%}}
+
+/* password con pulsante Mostra/Nascondi e suggerimenti sotto i campi */
+.pw{position:relative}.pw input{padding-right:92px}
+.pwt{position:absolute;right:5px;top:50%;transform:translateY(-50%);min-height:32px;padding:4px 10px;border:0;border-radius:8px;background:transparent;color:var(--acc);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
+.pwt:hover{background:var(--paper)}.pwt:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.field .hint{font-size:.8rem;color:var(--mut);line-height:1.35}
