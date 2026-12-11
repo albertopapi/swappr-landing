@@ -78,9 +78,9 @@ che controllano chi sei e cosa puoi fare. NON "correggerli" aggiungendo policy o
 
 ACCESSO E EMAIL (Supabase > Authentication)
 1. URL Configuration (Authentication > URL Configuration):
-   - Site URL:       https://swappr.org
-   - Redirect URLs:  https://swappr.org/profilo.html
-                     (se usi anche www:  https://www.swappr.org/profilo.html)
+   - Site URL:       https://www.swappr.org   (il sito vive su www: swappr.org rimanda li')
+   - Redirect URLs:  https://www.swappr.org/profilo.html
+                     https://swappr.org/profilo.html
    Servono perche' il link nell'email di conferma e in quella per la password dimenticata riporta
    la persona sul tuo sito. NON aggiungere indirizzi con asterisco a caso (per esempio
    https://*.vercel.app): chiunque potrebbe usarli per farsi consegnare gli accessi degli utenti.
@@ -251,9 +251,9 @@ Il tema scuro si sceglie da Impostazioni.
 
 QUANDO MODIFICHI swappr.css, swappr.js, swappr-i18n.js, js/ O catalogo/
 I browser tengono questi file per un giorno. Per far scaricare subito la versione nuova cambia il
-numero di versione (ora 11, scrivi 12 poi 13...) in DUE posti, sempre uguale:
-  1. all'inizio di swappr.js, nella riga   var V='11';
-  2. in tutte le pagine .html, dove c'e'   ?v=11   (in VS Code: Ctrl+Maiusc+H, cerca ?v=11, sostituisci ?v=12)
+numero di versione (ora 12, scrivi 13 poi 14...) in DUE posti, sempre uguale:
+  1. all'inizio di swappr.js, nella riga   var V='12';
+  2. in tutte le pagine .html, dove c'e'   ?v=12   (in VS Code: Ctrl+Maiusc+H, cerca ?v=12, sostituisci ?v=13)
 I due numeri devono essere sempre uguali.
 
 

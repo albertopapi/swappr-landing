@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /admin.html
+Disallow: /controllo.html
 
-Sitemap: https://swappr.org/sitemap.xml
+Sitemap: https://www.swappr.org/sitemap.xml

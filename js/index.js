@@ -40,15 +40,30 @@ function results(){
   }:page=>S.cards({name:q,rarity:rar,supertype:sup,page,size:PAGE});
   S.feed(grid,sent,loader,null,t=>{cnt.textContent=t+(t===1?' carta trovata':' carte trovate');});
 }
+/* presentazione per chi non ha ancora un account (chi è entrato non la vede) */
+function hero(){
+  const h=el('section','hero');h.setAttribute('aria-labelledby','hero-t');
+  const t=el('h1','','Scambia carte Pokémon a distanza, in sicurezza');t.id='hero-t';
+  h.append(el('span','tag info','Beta'),t,el('p','lead','Swappr controlla le carte prima di inoltrarle: ricevi esattamente quello che ti aspetti.'));
+  const ol=el('ol','steps');
+  [['Aggiungi le tue carte','Quelle che hai da scambiare e quelle che cerchi.'],
+   ['Swappr trova lo scambio','Ti mostriamo chi ha le carte che cerchi e cerca le tue.'],
+   ['Spedite a Swappr','Verifichiamo le condizioni e inoltriamo le carte a tutti e due.']].forEach((s,i)=>{
+    const li=el('li');li.append(el('span','n',String(i+1)),el('b','',s[0]),el('span','',s[1]));ol.appendChild(li);
+  });
+  h.appendChild(ol);
+  const act=el('div','actions'),go=el('a','btn');
+  if(CL.on){go.textContent='Crea un account gratis';go.href='profilo.html?new=1';}
+  else{go.textContent="Iscriviti per l'accesso";go.href='beta.html';}
+  const how=el('a','btn ghost','Come funziona la verifica');how.href='verifica.html';
+  act.append(go,how);h.appendChild(act);
+  if(CL.on){const li=el('p','sub','Hai già un account? ');const a=el('a','','Accedi');a.href='profilo.html';li.appendChild(a);h.appendChild(li);}
+  app.appendChild(h);
+}
 async function home(){
-  app.appendChild(el('h1','sr','Cerca carte Pokémon'));
   const sess=S.get('session',null);
-  if(!(CL.on&&sess&&sess.access_token)){
-    const bn=el('p','beta');
-    if(CL.on){bn.append('Swappr è in Beta. ');const a=el('a','','Crea un account per iniziare');a.href='profilo.html?new=1';bn.appendChild(a);}
-    else{bn.append('Swappr è in Beta. ');const a=el('a','',"Iscriviti per l'accesso");a.href='beta.html';bn.appendChild(a);}
-    app.appendChild(bn);
-  }
+  if(!(CL.on&&sess&&sess.access_token))hero();
+  else app.appendChild(el('h1','sr','Cerca carte Pokémon'));
   sec('Ultime uscite');
   const g1=el('div','cards dense');app.appendChild(g1);const rm1=S.skel(g1,14);
   S.latest().then(cs=>{rm1();cs.forEach(c=>g1.appendChild(S.tile(c,{eager:true})));}).catch(()=>{rm1();g1.appendChild(S.failBox());});
@@ -64,21 +79,24 @@ async function home(){
     const all=el('button','chip');all.type='button';all.setAttribute('role','listitem');
     const sy=el('span','sym');sy.innerHTML=S.IC.filter;all.append(sy,el('span','','Tutte le '+a.length+' espansioni'));all.onclick=S.openFilters;ch.appendChild(all);
   }).catch(()=>{ch.remove();});
-  sec('Le più ricercate','trend');
-  app.appendChild(el('p','sub',CL.on?'In base alle wishlist dei collezionisti di Swappr.':'In base alle wishlist. Utenti di esempio finché gli account non sono attivi.'));
-  const g2=el('div','cards big');g2.style.marginTop='12px';app.appendChild(g2);
-  const rm2=S.skel(g2,6);
+  /* "Le più ricercate": si vede solo quando ci sono abbastanza dati, altrimenti la sezione sparisce */
+  const wrap=el('section');app.appendChild(wrap);
+  const h=el('h2','sec');h.appendChild(el('span','','Le più ricercate'));const ic=el('span','ic');ic.innerHTML=S.IC.trend;h.appendChild(ic);
+  const g2=el('div','cards big');g2.style.marginTop='12px';
+  wrap.append(h,el('p','sub',CL.on?'In base alle wishlist dei collezionisti di Swappr.':'In base alle wishlist. Utenti di esempio finché gli account non sono attivi.'),g2);
+  const rm2=S.skel(g2,6),drop=()=>{rm2();wrap.remove();};
   try{
     /* con gli account veri la classifica viene dal database; senza, dagli utenti di esempio */
     let list;
     if(CL.on){
       await S.ready; /* il collegamento si carica in parallelo: il resto della pagina non aspetta */
-      try{list=await CL.mostWanted(6);}
-      catch(e){list=null;}
-      if(list===null){rm2();g2.appendChild(S.failBox());return;}
+      try{list=await CL.mostWanted(12);}catch(e){list=null;}
+      list=(list||[]).filter(x=>(x.wants||0)>=2);
+      if(list.length<4){drop();return;}
+      list=list.slice(0,6);
     }else list=S.mostWanted(6).map(id=>({card_id:id,owner:S.owners(id)[0]||null}));
+    if(!list.length){drop();return;}
     const m=await S.byIds(list.map(x=>x.card_id));rm2();
-    if(!list.length){g2.appendChild(el('div','empty','Ancora nessuna carta in wishlist. Cerca una carta e tocca il cuore per aggiungere la prima.'));return;}
     list.forEach(x=>{
       const c=m[x.card_id]||(CL.on?CL.toCard(x.card_id,x.card_name):null);if(!c)return;
       const w=el('div');w.appendChild(S.tile(c,{eager:true,badge:CL.on&&x.wants?x.wants+(x.wants===1?' lo cerca':' lo cercano'):''}));
@@ -86,6 +104,7 @@ async function home(){
       if(u){const l=el('a','who');l.href='profilo.html?u='+encodeURIComponent(u);l.append(S.avatar(u,{sm:true}),el('span','',u));w.appendChild(l);}
       g2.appendChild(w);
     });
-  }catch(e){rm2();g2.appendChild(S.failBox());}
+    if(!g2.children.length)wrap.remove();
+  }catch(e){drop();}
 }
 (q||set||rar||sup||all)?results():home();

@@ -224,3 +224,15 @@ body.nfbody{padding-bottom:0}
 .dg .st{flex:0 0 auto;margin-top:1px}.dg .tx{min-width:0;display:flex;flex-direction:column;gap:3px}.dg .tx b{font-weight:600}.dg .tx span{color:var(--body2);font-size:.9rem;overflow-wrap:anywhere}
 .report{width:100%;min-height:150px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82rem}
 .tag.bad{background:transparent;color:var(--danger);border-color:var(--danger)}
+
+/* presentazione in home per chi non ha un account */
+.hero{background:var(--paper);border:1px solid var(--soft);border-radius:16px;padding:22px 18px 18px;margin-bottom:8px}
+.hero h1{font-size:1.55rem;line-height:1.2;margin:10px 0 8px;max-width:22ch}
+.hero .lead{margin-bottom:16px;color:var(--body2)}
+.steps{list-style:none;display:grid;gap:10px;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:30px 1fr;column-gap:10px;row-gap:2px;align-items:start;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.steps .n{grid-row:span 2;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;background:var(--accl);color:var(--infofg);font-weight:700;font-size:.9rem}
+.steps b{font-weight:600;font-size:.95rem}.steps li>span:last-child{color:var(--mut);font-size:.88rem}
+.hero .actions{margin-top:16px}.hero>.sub{margin-top:12px}
+@media(min-width:720px){.hero{padding:30px 28px 24px}.hero h1{font-size:2rem}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:719px){.hero{padding:16px 14px 14px}.hero h1{font-size:1.35rem}.hero .lead{font-size:.92rem;margin-bottom:12px}.steps{gap:6px}.steps li{padding:8px 10px;grid-template-columns:26px 1fr}.steps .n{width:26px;height:26px;font-size:.82rem}.steps li>span:last-child{font-size:.82rem}.hero .actions{margin-top:12px;gap:8px}.hero .actions .btn{flex:1 1 100%}}
