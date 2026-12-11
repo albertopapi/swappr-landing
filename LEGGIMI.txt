@@ -194,11 +194,11 @@ devono essere gli stessi che scrivi nella privacy.
 
 
 CATALOGO CARTE E FILTRI (tutti i set)
-- La cartella catalogo/ contiene TUTTI i set Pokemon (176) e tutte le loro carte (20.635), aggiornati
-  al 16 settembre 2026 (ultimo set: 30th Celebration). I filtri per set, rarita' e tipo e la ricerca
+- La cartella catalogo/ contiene TUTTI i set Pokemon (177) e tutte le loro carte (20.776), aggiornati
+  al 6 novembre 2026 (ultimo set: Delta Reign). I filtri per set, rarita' e tipo e la ricerca
   leggono questi file: non dipendono piu' da un servizio esterno.
 - ATTENZIONE: la Pokemon TCG API (api.pokemontcg.io) chiude il 1 marzo 2027. Il sito continua a
-  funzionare grazie al catalogo, ma i set usciti dopo il 16 settembre 2026 compariranno solo quando
+  funzionare grazie al catalogo, ma i set usciti dopo il 6 novembre 2026 compariranno solo quando
   ricostruisci il catalogo. Dopo quella data il sito non puo' piu' chiedere le carte nuove alla API.
 - Come ricostruire il catalogo (serve Node.js 18 o piu' recente):
       git clone https://github.com/PokemonTCG/pokemon-tcg-data ..\pokemon-tcg-data
@@ -251,9 +251,9 @@ Il tema scuro si sceglie da Impostazioni.
 
 QUANDO MODIFICHI swappr.css, swappr.js, swappr-i18n.js, js/ O catalogo/
 I browser tengono questi file per un giorno. Per far scaricare subito la versione nuova cambia il
-numero di versione (ora 10, scrivi 11 poi 12...) in DUE posti, sempre uguale:
-  1. all'inizio di swappr.js, nella riga   var V='10';
-  2. in tutte le pagine .html, dove c'e'   ?v=10   (in VS Code: Ctrl+Maiusc+H, cerca ?v=10, sostituisci ?v=11)
+numero di versione (ora 11, scrivi 12 poi 13...) in DUE posti, sempre uguale:
+  1. all'inizio di swappr.js, nella riga   var V='11';
+  2. in tutte le pagine .html, dove c'e'   ?v=11   (in VS Code: Ctrl+Maiusc+H, cerca ?v=11, sostituisci ?v=12)
 I due numeri devono essere sempre uguali.
 
 

@@ -2,7 +2,7 @@
 // Seconda parte (in fondo): collegamento a Supabase (account, salvataggio online, scambi, messaggi, staff); si attiva solo se swappr-config.js è compilato.
 (function(){
 'use strict';
-var V='10'; /* versione dei file: deve essere uguale al numero dopo ?v= nelle pagine */
+var V='11'; /* versione dei file: deve essere uguale al numero dopo ?v= nelle pagine */
 var K={theme:'swappr-theme-v1',binders:'swappr2-binders',wish:'swappr2-wish',trades:'swappr2-trades',convs:'swappr2-convs',notifs:'swappr2-notifs',follows:'swappr2-follows',user:'swappr-user-v1',session:'swappr-session-v1',lang:'swappr-lang-v1',logodark:'swappr-logodark-v1',cloud:'swappr-cloud-v1'};
 var DATA=['binders','wish','trades','convs','notifs','follows'];
 var S={t:function(s){return s;}};
@@ -886,16 +886,24 @@ var ERR={
  already_sent:'Hai già segnato la spedizione.',
  invalid_credentials:'Email o password non corrette.',
  email_not_confirmed:'Devi prima confermare l’email: controlla la posta (anche lo spam).',
- user_already_exists:'Esiste già un account con questa email: prova ad accedere.',
+ user_already_exists:'Esiste già un account con questa email: accedi oppure usa «Password dimenticata?».',
+ email_exists:'Questa email è già usata da un altro account.',
  weak_password:'Password troppo debole: usa almeno 8 caratteri.',
+ weak_password_pwned:'Questa password è comparsa in furti di dati su altri siti: scegline un’altra.',
+ weak_password_chars:'Password troppo semplice: usa lettere minuscole e maiuscole, numeri e simboli.',
+ email_address_not_authorized:'Al momento non riusciamo a mandare email a questo indirizzo: riprova più tardi o scrivi a Swappr.',
+ reauthentication_needed:'Per sicurezza esci, accedi di nuovo e riprova.',
+ captcha_failed:'Verifica anti-robot non riuscita: ricarica la pagina e riprova.',
+ email_provider_disabled:'L’accesso con email è disattivato al momento.',
  same_password:'La nuova password deve essere diversa da quella attuale.',
  over_request_rate_limit:'Troppe richieste: riprova tra qualche minuto.',
- over_email_send_rate_limit:'Sono state inviate troppe email: riprova tra qualche minuto.',
+ over_email_send_rate_limit:'Ti abbiamo appena mandato un’email: aspetta qualche minuto prima di chiederne un’altra.',
  user_banned:'Questo account non può accedere.',
  validation_failed:'Controlla i dati inseriti: email o password non validi.',
  email_address_invalid:'Indirizzo email non valido.',
  signup_disabled:'Le registrazioni sono chiuse al momento.',
- otp_expired:'Il link non è valido o è scaduto: richiedine uno nuovo.'
+ otp_expired:'Il link non è valido o è scaduto: richiedine uno nuovo.',
+ link_used:'Il link non è valido, è scaduto o è già stato usato (ogni link funziona una sola volta). Se l’account è già confermato, accedi; altrimenti richiedi un nuovo link.'
 };
 var TXT=[[/invalid login credentials/i,'invalid_credentials'],[/email not confirmed/i,'email_not_confirmed'],[/already registered/i,'user_already_exists'],
  [/password should be|weak password/i,'weak_password'],[/rate limit/i,'over_request_rate_limit'],[/different from the old|same.*password/i,'same_password'],
@@ -911,9 +919,13 @@ function mkErr(st,b,ne){
     else if(/^[a-z_]+$/.test(m)&&ERR[m])code=m;
     else if(b.code==='PGRST202'||b.code==='42883'||b.code==='42P01'||b.code==='PGRST205')code='schema';
     else if(b.code==='42501')code='permission';
-    else if(b.code==='PGRST301'||b.code==='PGRST303'||b.error_code==='bad_jwt'||b.error_code==='no_authorization')code='jwt';
+    else if(b.code==='PGRST301'||b.code==='PGRST303'||/^(bad_jwt|no_authorization|session_not_found|session_expired|refresh_token_not_found|refresh_token_already_used)$/.test(b.error_code||''))code='jwt';
     else{for(i=0;i<TXT.length;i++)if(TXT[i][0].test(m)){code=TXT[i][1];break;}}
     if(!code){code=st===401?'jwt':st===429?'over_request_rate_limit':st>=500?'server':'generic';}
+    if(code==='weak_password'&&b.weak_password&&Array.isArray(b.weak_password.reasons)){ /* Supabase dice perché: troppo corta, troppo semplice o già rubata */
+      var rs=b.weak_password.reasons;
+      if(rs.indexOf('pwned')>=0)code='weak_password_pwned';else if(rs.indexOf('characters')>=0)code='weak_password_chars';
+    }
   }
   var e=new Error(ERR[code]||ERR.generic);e.code=code;e.status=st||0;e.raw=m;return e;
 }
@@ -1208,6 +1220,9 @@ function signUp(o){
     return http('/auth/v1/signup?redirect_to='+encodeURIComponent(redirectUrl()),{method:'POST',body:{email:email,password:pw,data:data}});
   }).then(function(j){
     if(j&&j.access_token){setSession(j);return afterLogin().then(function(){return{needsConfirm:false};});}
+    /* email già registrata e confermata: Supabase risponde "ok" ma non manda nessuna email (identities vuoto) */
+    var u=j&&(j.user||j);
+    if(u&&Array.isArray(u.identities)&&u.identities.length===0)throw err('user_already_exists');
     return{needsConfirm:true};
   });
 }
@@ -1229,15 +1244,34 @@ function setPassword(pw){
   return fresh().then(function(tok){
     if(!tok)throw err('not_authenticated');
     return http('/auth/v1/user',{method:'PUT',token:tok,body:{password:String(pw)}});
-  }).then(function(){try{sessionStorage.removeItem('swappr-recovery');}catch(e){}C.recovery=false;return true;});
+  }).then(function(){cancelRecovery();return true;});
+}
+function cancelRecovery(){try{sessionStorage.removeItem('swappr-recovery');}catch(e){}C.recovery=false;}
+function setEmail(email){ /* Supabase manda un link di conferma (con "Secure email change" a entrambi gli indirizzi) */
+  email=String(email||'').trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return Promise.reject(err('email_address_invalid'));
+  return fresh().then(function(tok){
+    if(!tok)throw err('not_authenticated');
+    return http('/auth/v1/user?redirect_to='+encodeURIComponent(redirectUrl()),{method:'PUT',token:tok,body:{email:email}});
+  }).then(function(){return true;});
 }
 function handleHash(){ /* link ricevuti per email: conferma dell'account o recupero della password */
-  var h=location.hash;if(!h||h.length<2)return;
+  var h=location.hash,say=function(t,bad){setTimeout(function(){if(S.toast)S.toast(t,bad);},0);};
+  /* gli errori possono arrivare dopo # oppure dopo ? (es. ?error=access_denied&error_code=otp_expired) */
+  var q=new URLSearchParams(location.search);
+  if(q.get('error')||q.get('error_code')){
+    var qc=q.get('error_code')||'';
+    ['error','error_code','error_description'].forEach(function(k){q.delete(k);});
+    try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+(h&&!/(^#|&)error/.test(h)?h:''));}catch(e){}
+    say(qc==='otp_expired'||qc==='access_denied'||!ERR[qc]?ERR.link_used:ERR[qc],true);
+    if(!h||/(^#|&)error/.test(h))h='';
+  }
+  if(!h||h.length<2)return;
   var p=new URLSearchParams(h.slice(1)),clear=function(){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}};
   if(p.get('error')||p.get('error_code')){
     clear();
-    var code=p.get('error_code');
-    setTimeout(function(){if(S.toast)S.toast(ERR[code]||'Il link non è valido o è scaduto: richiedine uno nuovo.',true);},0);
+    var code=p.get('error_code')||'';
+    say(code==='otp_expired'||code==='access_denied'||!ERR[code]?ERR.link_used:ERR[code],true);
     return;
   }
   if(p.get('access_token')&&p.get('refresh_token')){
@@ -1247,7 +1281,12 @@ function handleHash(){ /* link ricevuti per email: conferma dell'account o recup
     if(type==='recovery'){
       try{sessionStorage.setItem('swappr-recovery','1');}catch(e){}
       if(!/profilo\.html$/.test(location.pathname)){location.replace('profilo.html?reset=1');return;}
-    }else setTimeout(function(){if(S.toast)S.toast('Email confermata: il tuo account è attivo.');},0);
+    }else if(type==='email_change')say('Email aggiornata: da ora usa il nuovo indirizzo per accedere.');
+    else if(type==='signup'||type==='invite')say('Email confermata: il tuo account è attivo.');
+    else say('Accesso eseguito.');
+  }else if(p.get('message')){ /* cambio email: il primo dei due link è stato aperto, manca l'altro */
+    clear();
+    say('Link confermato. Per completare il cambio apri anche il link che abbiamo mandato all’altro indirizzo email.');
   }
   try{C.recovery=sessionStorage.getItem('swappr-recovery')==='1';}catch(e){}
 }
@@ -1383,7 +1422,7 @@ function composeTrade(name,pre){
 /* ---------- interfaccia per le pagine ---------- */
 var API={
   err:err,statusLabel:statusLabel,cardsFor:cardsFor,toCard:toCard,wanted:wanted,stackCards:stackCards,reportDialog:reportDialog,composeTrade:composeTrade,
-  signUp:signUp,signIn:signIn,signOut:signOut,recover:recover,resend:resend,setPassword:setPassword,
+  signUp:signUp,signIn:signIn,signOut:signOut,recover:recover,resend:resend,setPassword:setPassword,setEmail:setEmail,cancelRecovery:cancelRecovery,
   refresh:function(){return flush().catch(noop).then(pull);},flush:flush,dirty:dirty,recount:recount,
   usernameFree:function(n){return rpc('username_available',{p_username:n},{anon:true});},
   mostWanted:function(n){return rpc('most_wanted',{p_limit:n||6},{anon:true});},

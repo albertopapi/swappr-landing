@@ -190,7 +190,8 @@ function resetScreen(){
   const box=el('section','panel'),f=el('form'),g=el('div','form-grid');
   const[f1,i1]=field('Nuova password','np','',72,'password','new-password'),[f2,i2]=field('Ripeti la password','np2','',72,'password','new-password');
   i1.required=true;i2.required=true;i1.minLength=8;g.append(f1,f2);f.append(g,el('p','sub','Almeno 8 caratteri.'));
-  const act=el('div','actions'),go=el('button','btn','Salva la password'),m=msgEl();go.type='submit';act.append(go,m);f.appendChild(act);
+  const act=el('div','actions'),go=el('button','btn','Salva la password'),m=msgEl();go.type='submit';
+  act.append(btn('Annulla',()=>{CL.cancelRecovery();location.href='profilo.html';},'ghost'),go,m);f.appendChild(act);
   f.onsubmit=async e=>{
     e.preventDefault();m.textContent='';
     if(i1.value!==i2.value){m.textContent='Le due password non coincidono.';return;}
@@ -258,6 +259,20 @@ function accountSection(){
   const pa=el('div','actions');pa.append(pb,pm);pf.appendChild(pa);
   pf.onsubmit=async e=>{e.preventDefault();pm.textContent='';pb.disabled=true;try{await CL.setPassword(q1.value);q1.value='';pm.textContent='Password aggiornata.';}catch(err){pm.textContent=err.message;}pb.disabled=false;};
   pw.appendChild(pf);box.appendChild(pw);
+  const ce=el('details','acc');ce.style.marginTop='10px';ce.appendChild(el('summary','','Cambia email'));
+  const ef=el('form'),eg=el('div','form-grid');const[e1,r1]=field('Nuova email','ce1','',120,'email','email');r1.required=true;
+  const emm=msgEl(),eb=el('button','btn small','Cambia email');eb.type='submit';eg.appendChild(e1);
+  ef.append(eg,el('p','sub','Ti mandiamo un link di conferma: l’email cambia solo dopo che lo apri. Può arrivare un link anche al vecchio indirizzo: in quel caso aprili tutti e due.'));
+  const ea=el('div','actions');ea.append(eb,emm);ef.appendChild(ea);
+  ef.onsubmit=async e=>{
+    e.preventDefault();emm.textContent='';
+    if(r1.value.trim().toLowerCase()===String(u.email||'').toLowerCase()){emm.textContent='È già l’email del tuo account.';return;}
+    eb.disabled=true;
+    try{await CL.setEmail(r1.value);emm.textContent='Fatto: controlla la posta (anche lo spam) e apri il link di conferma.';r1.value='';}
+    catch(err){emm.textContent=err.message;}
+    eb.disabled=false;
+  };
+  ce.appendChild(ef);box.appendChild(ce);
   if(CL.blocks.length){
     const bh=el('h3','','Utenti bloccati');bh.style.margin='16px 0 6px';box.appendChild(bh);
     CL.blocks.forEach(n=>{const r=el('div','urow'),a=el('a','',n);a.href='profilo.html?u='+encodeURIComponent(n);r.append(S.avatar(n,{sm:true}),a,btn('Sblocca',async()=>{try{await CL.block(n,false);location.reload();}catch(err){S.toast(err.message,true);}},'ghost'));box.appendChild(r);});

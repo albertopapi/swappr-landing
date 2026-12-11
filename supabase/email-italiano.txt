@@ -7,9 +7,13 @@ Per metterle in italiano:
   1. Supabase > il tuo progetto > Authentication > Emails > Templates.
   2. Apri il modello "Confirm sign up": cambia "Subject" e sostituisci TUTTO il testo del corpo
      (scheda "Source") con quello qui sotto. Premi "Save".
-  3. Fai lo stesso con il modello "Reset password".
-  4. Gli altri modelli (Magic link, Invite user, Change email address, Reauthentication) Swappr
-     non li usa: puoi lasciarli come sono.
+  3. Fai lo stesso con i modelli "Reset password" e "Change email address".
+  4. Gli altri modelli (Magic link, Invite user, Reauthentication) Swappr non li usa: puoi lasciarli
+     come sono.
+
+Tutti i link riportano su https://swappr.org/profilo.html: funziona solo se quell'indirizzo e' tra i
+"Redirect URLs" (vedi LEGGIMI.txt, ACCESSO E EMAIL). Ogni link si puo' usare una sola volta e scade
+dopo il tempo impostato in Supabase (di solito un'ora).
 
 Non cambiare le parti tra doppie graffe: {{ .ConfirmationURL }} e' il link vero, generato da Supabase.
 (I nomi dei menu di Supabase possono cambiare un po' nel tempo: cerca "Email Templates".)
@@ -41,3 +45,17 @@ Body:
 <p><a href="{{ .ConfirmationURL }}">Scegli una nuova password</a></p>
 <p>Se il pulsante non funziona, copia questo indirizzo nella barra del browser:<br>{{ .ConfirmationURL }}</p>
 <p>Se non l'hai chiesto tu, ignora questa email: la tua password resta quella di prima.</p>
+
+
+---------------------------------------------------------------------
+MODELLO 3 - Change email address
+---------------------------------------------------------------------
+Subject:
+Conferma la nuova email del tuo account Swappr
+
+Body:
+<h2>Cambio email</h2>
+<p>Hai chiesto di cambiare l'email del tuo account Swappr da {{ .Email }} a {{ .NewEmail }}.</p>
+<p><a href="{{ .ConfirmationURL }}">Conferma il cambio</a></p>
+<p>Se il pulsante non funziona, copia questo indirizzo nella barra del browser:<br>{{ .ConfirmationURL }}</p>
+<p>Se non l'hai chiesto tu, non aprire il link e cambia subito la password del tuo account.</p>
